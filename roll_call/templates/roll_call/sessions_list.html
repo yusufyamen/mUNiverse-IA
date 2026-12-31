@@ -1,0 +1,16 @@
+{% extends 'layout.html' %}
+{% block title %}Sessions | {{ committee.name }}{% endblock %}
+{% block content %}
+<div class="container">
+    <header class="page-intro"><p>{{ committee.name }}</p><h1>Roll-call sessions</h1></header>
+    <section class="sessions-list">
+    {% for session in sessions %}
+    <article class="panel session-row">
+        <div><h2>{{ session.started_at|date:'M d, Y H:i' }}</h2>{% if session.closed %}<p class="closed-label">Closed</p>{% else %}<p>Open</p>{% endif %}</div>
+        <a class="btn btn-primary" href="{% url 'roll_call:session_detail' session.id %}">Open session</a>
+    </article>
+    {% empty %}<p>No sessions yet.</p>{% endfor %}
+    </section>
+    <p><a href="{% url 'roll_call:workspace' committee.id %}">Back to committee</a></p>
+</div>
+{% endblock %}

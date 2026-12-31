@@ -1,0 +1,13 @@
+{% extends 'layout.html' %}
+{% block title %}Create conference | mUNiverse{% endblock %}
+{% block content %}
+<section class="container">
+    <h1>Create conference</h1>
+    <form method="post" class="panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn-primary" type="submit">Create conference</button>
+    </form>
+    <p><a href="{% url 'roll_call:committees' %}">Back to committees</a></p>
+</section>
+{% endblock %}

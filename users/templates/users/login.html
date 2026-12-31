@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+
+{% block title %}Log in | mUNiverse{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <header class="auth-page-header">
+        <h1>Log in</h1>
+        <p>Open your committee and conference tools.</p>
+    </header>
+
+    <form class="form-with-validation" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="form-submit">Log in</button>
+    </form>
+</div>
+{% endblock %}

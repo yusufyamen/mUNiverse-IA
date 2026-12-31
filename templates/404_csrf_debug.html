@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% block title %}CSRF Failure{% endblock %}
+{% block content %}
+<div class="container">
+    <h2>CSRF Verification Failed</h2>
+    <p class="text-danger">A CSRF error occurred. This page provides extra debugging information.</p>
+    <ul>
+        <li><b>CSRF cookie present:</b> {{ csrf_cookie }}</li>
+        <li><b>CSRF token in POST:</b> {{ csrf_token_post }}</li>
+        <li><b>CSRF token in form:</b> {{ csrf_token_form }}</li>
+        <li><b>Request method:</b> {{ request_method }}</li>
+        <li><b>Referer:</b> {{ referer }}</li>
+        <li><b>Origin:</b> {{ origin }}</li>
+        <li><b>Path:</b> {{ path }}</li>
+        <li><b>Reason:</b> {{ reason }}</li>
+    </ul>
+    <p>See <a href="https://docs.djangoproject.com/en/5.2/ref/csrf/">Django CSRF docs</a> for more help.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'layout.html' %}
+{% load roll_call_extras %}
+{% block title %}Committees | mUNiverse{% endblock %}
+{% block content %}
+<div class="container">
+    <header class="page-intro">
+        <h1>Committees</h1>
+        {% if is_secgen %}
+        <div class="committee-actions-row">
+            <a class="btn btn-primary" href="{% url 'roll_call:create_conference' %}">Create conference</a>
+            <a class="btn" href="{% url 'roll_call:create_committee' %}">Create committee</a>
+        </div>
+        {% endif %}
+    </header>
+
+    <div class="committees-grid">
+        {% for committee in committees %}
+        <article class="committee-item">
+            <header class="committee-header"><h2 class="committee-name">{{ committee.name }}</h2></header>
+            <div class="committee-actions">
+                <p>{{ committee.conference.name }}</p>
+                <p>{{ committee.delegates.count }} delegate{{ committee.delegates.count|pluralize }} · {{ committee.chairs.count }} chair{{ committee.chairs.count|pluralize }}</p>
+                <div class="committee-actions-row">
+                    <a class="btn btn-primary" href="{% url 'roll_call:workspace' committee.id %}">Open committee</a>
+                    {% if active_sessions|get_item:committee.id %}<a class="btn" href="{% url 'roll_call:sessions_list' committee.id %}">View sessions</a>{% endif %}
+                </div>
+                {% if is_secgen %}
+                <div class="committee-admin">
+                    <p class="committee-admin-title">Administration</p>
+                    <div class="committee-actions-row">
+                        <a class="btn btn-ghost" href="{% url 'roll_call:assign_chairs' committee.id %}">Assign chairs</a>
+                        <a class="btn btn-ghost" href="{% url 'roll_call:assign_delegates' committee.id %}">Assign delegates</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        {% empty %}
+        <div class="committee-empty"><h2>No committees defined</h2><p>{% if is_secgen %}Create a conference and its committees to get started.{% else %}No committees have been set up yet. Contact your Secretary General.{% endif %}</p></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

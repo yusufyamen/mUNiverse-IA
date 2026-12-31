@@ -1,0 +1,32 @@
+{% extends 'layout.html' %}
+{% load roll_call_extras %}
+{% block title %}Roll Call | {{ session.committee.name }}{% endblock %}
+{% block content %}
+<section class="container">
+    <h1>Roll call</h1>
+    <p>Started {{ session.started_at|date:'M d, Y H:i' }} · {% if session.closed %}Closed{% else %}Open{% endif %}</p>
+    {% if can_edit_sessions and not session.closed %}
+    <form method="post">
+        {% csrf_token %}
+        {% for delegate in users %}
+        {% with attendance=attendances|get_item:delegate.id %}
+        <div class="panel">
+            <strong>{{ delegate.get_full_name|default:delegate.username }}</strong>
+            <select name="attendance_{{ delegate.id }}">
+                <option value="present" {% if attendance.status == 'present' %}selected{% endif %}>Present</option>
+                <option value="present_voting" {% if attendance.status == 'present_voting' %}selected{% endif %}>Present and Voting</option>
+                <option value="absent" {% if not attendance or attendance.status == 'absent' %}selected{% endif %}>Absent</option>
+            </select>
+            <input name="attendance_notes_{{ delegate.id }}" value="{% if attendance %}{{ attendance.notes }}{% endif %}" placeholder="Notes">
+        </div>
+        {% endwith %}
+        {% empty %}<p>No delegates assigned.</p>{% endfor %}
+        {% if users %}<button class="btn btn-primary" type="submit">Save attendance</button>{% endif %}
+    </form>
+    {% else %}
+        {% for attendance in saved_attendance_list %}<p>{{ attendance.user.get_full_name|default:attendance.user.username }}: {{ attendance.get_status_display }}{% if attendance.notes %} ({{ attendance.notes }}){% endif %}</p>{% empty %}<p>No attendance recorded.</p>{% endfor %}
+    {% endif %}
+    {% if can_edit_sessions and not session.closed %}<form method="post" action="{% url 'roll_call:close_session' session.id %}">{% csrf_token %}<button class="btn" type="submit">Close session</button></form>{% endif %}
+    <p><a href="{% url 'roll_call:workspace' session.committee.id %}">Back to committee</a></p>
+</section>
+{% endblock %}

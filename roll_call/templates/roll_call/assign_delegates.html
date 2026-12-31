@@ -1,0 +1,23 @@
+{% extends 'layout.html' %}
+{% block title %}Assign Delegates | {{ committee.name }}{% endblock %}
+{% block content %}
+<section class="container assignment-page">
+	<h1>Assign delegates to {{ committee.name }}</h1>
+	<form method="post" class="panel assignment-form">
+		{% csrf_token %}
+		<label for="delegates">Delegates</label>
+		<p class="field-help">Select every delegate who belongs to this committee.</p>
+		<select id="delegates" name="delegates" multiple size="8">
+			{% for person in users %}
+				<option value="{{ person.id }}" {% if person in committee.delegates.all %}selected{% endif %}>{{ person.get_full_name|default:person.username }}</option>
+			{% empty %}
+				<option disabled>No delegate accounts available</option>
+			{% endfor %}
+		</select>
+		<div class="form-actions">
+			<a class="btn btn-ghost" href="{% url 'roll_call:committees' %}">Cancel</a>
+			<button class="btn btn-primary" type="submit">Save delegates</button>
+		</div>
+	</form>
+</section>
+{% endblock %}

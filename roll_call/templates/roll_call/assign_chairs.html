@@ -1,0 +1,23 @@
+{% extends 'layout.html' %}
+{% block title %}Assign Chairs | {{ committee.name }}{% endblock %}
+{% block content %}
+<section class="container assignment-page">
+	<h1>Assign chairs to {{ committee.name }}</h1>
+	<form method="post" class="panel assignment-form">
+		{% csrf_token %}
+		<label for="chairs">Chairs</label>
+		<p class="field-help">Select every chair who should run this committee.</p>
+		<select id="chairs" name="chairs" multiple size="8">
+			{% for person in users %}
+				<option value="{{ person.id }}" {% if person in committee.chairs.all %}selected{% endif %}>{{ person.get_full_name|default:person.username }}</option>
+			{% empty %}
+				<option disabled>No chair accounts available</option>
+			{% endfor %}
+		</select>
+		<div class="form-actions">
+			<a class="btn btn-ghost" href="{% url 'roll_call:committees' %}">Cancel</a>
+			<button class="btn btn-primary" type="submit">Save chairs</button>
+		</div>
+	</form>
+</section>
+{% endblock %}

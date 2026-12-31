@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+
+{% block title %}Page not found | mUNiverse{% endblock %}
+
+{% block content %}
+<section class="not-found">
+    <h1>Page not found</h1>
+    <p>The page may have moved or the address may be incorrect.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Return home</a>
+</section>
+{% endblock %}

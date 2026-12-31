@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}mUNiverse{% endblock %}
+
+{% block content %}
+<div class="operations-home">
+    <header class="operations-heading">
+        <div>
+            <h1>Run the work of your conference</h1>
+            <p class="operations-summary">mUNiverse gives organizers, chairs, and delegates a focused workspace for committee sessions and attendance.</p>
+        </div>
+        <img src="{% static 'images/mUNiverse_Logo_Light-removebg.png' %}" alt="" class="conference-logo-home">
+    </header>
+
+    <section class="operations-actions" aria-labelledby="home-actions-title">
+        <div class="section-heading">
+            <h2 id="home-actions-title">Open the work you need</h2>
+        </div>
+        <div class="operations-grid">
+            <article class="card operation-item operation-item-primary">
+                <div>
+                    <h3>Conference attendance</h3>
+                    <p>Open a committee, start a roll-call session, and record delegate status.</p>
+                </div>
+                <a href="{% url 'roll_call:committees' %}" class="btn btn-primary">View committees</a>
+            </article>
+            <aside class="operation-item operation-item-account">
+                <h3>{% if user.is_authenticated %}Account{% else %}Sign in{% endif %}</h3>
+                <p>{% if user.is_authenticated %}Continue to the workspace assigned to your role.{% else %}Use your conference account to open assigned tools.{% endif %}</p>
+                <a href="{% if user.is_authenticated %}{% url 'roll_call:committees' %}{% else %}{% url 'users:login' %}{% endif %}" class="text-action">{% if user.is_authenticated %}Open workspace{% else %}Log in{% endif %} <span aria-hidden="true">&rarr;</span></a>
+            </aside>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'layout.html' %}
+{% block title %}{{ committee.name }} | mUNiverse{% endblock %}
+{% block content %}
+{% load roll_call_extras %}
+<div class="container workspace">
+    <h1>{{ committee.name }}</h1>
+
+    <section class="workspace-grid">
+        <div class="panel">
+            <h2>Speakers' list</h2>
+            {% for entry in speaker_list %}<p>{% if forloop.first %}<strong>Current:</strong> {% else %}{{ forloop.counter }}. {% endif %}{{ entry.delegate.get_full_name|default:entry.delegate.username }}</p>{% empty %}<p>No speakers queued.</p>{% endfor %}
+            {% if user in committee.chairs.all or user.is_superuser %}
+            <form method="post" action="{% url 'roll_call:speaker_list' committee.id %}">
+                {% csrf_token %}<input type="hidden" name="action" value="reorder">
+                {% for entry in speaker_list %}<input type="hidden" name="entry_ids" value="{{ entry.id }}"><label>{{ entry.delegate.get_full_name|default:entry.delegate.username }} <input type="number" name="position_{{ entry.id }}" value="{{ entry.position }}" min="0"></label>{% endfor %}
+                {% if speaker_list %}<button class="btn" type="submit">Save order</button>{% endif %}
+            </form>
+            <form method="post" action="{% url 'roll_call:speaker_list' committee.id %}">
+                {% csrf_token %}<input type="hidden" name="action" value="add">
+                <select name="delegate" required><option value="">Add delegate</option>{% for delegate in committee.delegates.all %}<option value="{{ delegate.id }}">{{ delegate.get_full_name|default:delegate.username }}</option>{% endfor %}</select>
+                <button class="btn btn-primary">Add speaker</button>
+            </form>
+            {% for entry in speaker_list %}<form method="post" action="{% url 'roll_call:speaker_list' committee.id %}">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="entry_id" value="{{ entry.id }}"><button class="btn">Remove {{ entry.delegate.get_full_name|default:entry.delegate.username }}</button></form>{% endfor %}
+            {% endif %}
+        </div>
+
+        <div class="panel"><h2>Documents</h2>{% for document in documents %}<p><a href="{{ document.file.url }}">{{ document.title }}</a></p>{% empty %}<p>No documents uploaded.</p>{% endfor %}{% if user in committee.chairs.all or user.is_superuser %}<form method="post" enctype="multipart/form-data" action="{% url 'roll_call:documents' committee.id %}">{% csrf_token %}<input name="title" placeholder="Document title"><input type="file" name="file" required><button class="btn btn-primary">Upload document</button></form>{% endif %}</div>
+
+        <div class="panel">
+            <h2>Voting</h2>
+            {% for question in vote_questions %}
+            <article>
+                <h3>{{ question.question }}</h3>
+                {% with result=vote_results|get_item:question.id %}<p>Yes: {{ result.yes }} · No: {{ result.no }} · Abstain: {{ result.abstain }}</p>{% if not question.open %}<p><strong>{% if result.passed %}Passed{% else %}Failed{% endif %}</strong></p>{% endif %}{% endwith %}
+                {% if question.open %}<p>Open</p>{% else %}<p>Closed</p>{% endif %}
+                {% if question.open and user in committee.delegates.all %}<form method="post" action="{% url 'roll_call:vote_cast' question.id %}">{% csrf_token %}<button name="choice" value="yes" class="btn">Yes</button><button name="choice" value="no" class="btn">No</button><button name="choice" value="abstain" class="btn">Abstain</button></form>{% endif %}
+                {% if question.open and user in committee.chairs.all or user.is_superuser %}<form method="post" action="{% url 'roll_call:vote_close' question.id %}">{% csrf_token %}<button class="btn">Close vote</button></form>{% endif %}
+            </article>
+            {% empty %}<p>No votes yet.</p>{% endfor %}
+            {% if user in committee.chairs.all or user.is_superuser %}<form method="post" action="{% url 'roll_call:vote_create' committee.id %}">{% csrf_token %}<input name="question" placeholder="Motion or question" required><select name="vote_type"><option value="majority">Majority</option><option value="substantial">Substantial</option></select><button class="btn btn-primary">Start vote</button></form>{% endif %}
+        </div>
+
+        <div class="panel">
+            <h2>Crisis updates</h2>
+            {% for update in crisis_updates %}<article><p>{{ update.message }}</p><small>{{ update.created_at|date:'M d, Y H:i' }}</small></article>{% empty %}<p>No crisis updates.</p>{% endfor %}
+            {% if user in committee.chairs.all or user.is_superuser %}<form method="post" action="{% url 'roll_call:crisis_update' committee.id %}">{% csrf_token %}<textarea name="message" placeholder="Crisis update" required></textarea><button class="btn btn-primary">Publish update</button></form>{% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

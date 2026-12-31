@@ -1,0 +1,14 @@
+{% extends 'layout.html' %}
+{% block title %}Delegations | {{ committee.name }}{% endblock %}
+{% block content %}
+<section class="container">
+    <header class="page-intro"><h1>Country allocations</h1></header>
+    <form method="post" class="panel assignment-form">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary" name="create_delegation">Add delegation</button></form>
+    <section class="delegation-list">
+    {% for delegation in delegations %}
+    <article class="panel delegation-row"><strong>{{ delegation.name }}</strong><p>{{ delegation.members.count }} member{{ delegation.members.count|pluralize }}</p><div class="committee-actions-row"><a class="btn" href="{% url 'roll_call:assign_delegation_members' delegation.id %}">Assign members</a> <a class="btn btn-ghost" href="{% url 'roll_call:delete_delegation' delegation.id %}">Delete</a></div></article>
+    {% empty %}<p>No delegations yet.</p>{% endfor %}
+    </section>
+    <p><a href="{% url 'roll_call:workspace' committee.id %}">Back to committee</a></p>
+</section>
+{% endblock %}

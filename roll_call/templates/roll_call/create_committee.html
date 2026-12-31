@@ -1,0 +1,15 @@
+{% extends 'layout.html' %}
+{% block title %}Create committee | mUNiverse{% endblock %}
+{% block content %}
+<div class="container assignment-page">
+    <h1>Create committee</h1>
+    <form method="post" class="panel assignment-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <a class="btn btn-ghost" href="{% url 'roll_call:committees' %}">Cancel</a>
+            <button class="btn btn-primary" type="submit">Create committee</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
